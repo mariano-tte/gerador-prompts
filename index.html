@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gerador de Prompts - Vídeos Comunitários</title>
+<style>
+  :root { --azul:#1f4e79; --verde:#2e7d32; --fundo:#f4f6f8; --borda:#c9d1d9; --texto:#1b1f23; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: Arial, Helvetica, sans-serif; background:var(--fundo); color:var(--texto); font-size:18px; }
+  header { background:var(--azul); color:#fff; padding:20px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:26px; }
+  header p { margin:0; font-size:16px; opacity:.9; }
+  main { max-width:900px; margin:0 auto; padding:20px; }
+  fieldset { background:#fff; border:1px solid var(--borda); border-radius:10px; padding:18px; margin:0 0 18px; }
+  legend { font-weight:bold; font-size:20px; color:var(--azul); padding:0 8px; }
+  label { display:block; font-weight:bold; margin:14px 0 6px; }
+  label span.opc { font-weight:normal; color:#57606a; font-size:15px; }
+  input, select, textarea { width:100%; padding:12px; font-size:18px; border:2px solid var(--borda); border-radius:8px; font-family:inherit; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:none; border-color:var(--azul); }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .opcoes { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+  .opcoes label { display:block; margin:0; font-weight:normal; }
+  .opcoes .cartao { display:block; height:100%; border:2px solid var(--borda); border-radius:10px; padding:12px; cursor:pointer; text-align:center; font-weight:normal; background:#fff; }
+  .opcoes input[type=radio] { display:none; }
+  .opcoes .cartao svg { width:100%; height:auto; display:block; margin-bottom:8px; border-radius:6px; }
+  .opcoes input[type=radio]:checked + .cartao { border-color:var(--verde); background:#e8f5e9; font-weight:bold; }
+  .aviso { background:#fff8e1; border-left:6px solid #f9a825; padding:12px 14px; border-radius:6px; font-size:16px; margin-bottom:18px; }
+  button { font-size:20px; padding:14px 22px; border:none; border-radius:10px; cursor:pointer; font-weight:bold; }
+  .btn-gerar { background:var(--verde); color:#fff; width:100%; }
+  .btn-gerar:hover { background:#1b5e20; }
+  .btn-sec { background:var(--azul); color:#fff; font-size:17px; padding:10px 16px; margin-right:8px; margin-top:10px; }
+  .erro { color:#b71c1c; font-weight:bold; display:none; margin-top:10px; }
+  body.modo-whats .so-video { display:none !important; }
+  .ajuda { display:block; color:#57606a; font-size:15px; margin-top:8px; line-height:1.4; }
+  #resultado { display:none; margin-top:24px; }
+  #saida { width:100%; min-height:420px; white-space:pre-wrap; font-family:Consolas, monospace; font-size:15px; background:#fff; }
+  footer { text-align:center; font-size:14px; color:#57606a; padding:20px; }
+  @media (max-width:640px) { .grid, .opcoes { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Gerador de Prompts para Vídeos Comunitários</h1>
+  <p>Preencha os campos e copie o texto pronto para usar em qualquer ferramenta de vídeo com IA.</p>
+</header>
+
+<main>
+  <div class="aviso" style="background:#e8f4ff; border-left-color:#1f4e79;">
+    <strong>Por que este gerador existe:</strong> muitas comunidades não têm equipe de comunicação nem verba para criar vídeos e mensagens sobre segurança. Esta ferramenta ajuda moradores e lideranças a montar materiais claros e rápidos para compartilhar, com normas que devem estar alinhadas às orientações oficiais.
+  </div>
+
+  <div class="aviso">
+    <strong>Antes de publicar:</strong> confira sempre as orientações mais recentes da Defesa Civil, prefeitura, polícia, SAMU, bombeiros e Corpo de Bombeiros/resgate da sua cidade. Este gerador apenas organiza o pedido; a informação de segurança precisa ser conferida nas fontes oficiais.
+  </div>
+
+  <form id="form" autocomplete="off">
+
+    <fieldset>
+      <legend>0. O que você quer criar?</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="tipo" value="video" checked><span class="cartao">Vídeo<br><small>prompt do vídeo + texto para WhatsApp</small></span></label>
+        <label><input type="radio" name="tipo" value="whats"><span class="cartao">Texto para WhatsApp<br><small>mensagem curta com emojis</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>1. O que o vídeo vai falar?</legend>
+      <label for="tema">Tema do vídeo *</label>
+      <input id="tema" list="temas" placeholder="Ex.: Como agir em caso de chuva forte" required>
+      <datalist id="temas">
+        <option value="Como agir em caso de chuva forte e alagamento">
+        <option value="Prevenção de deslizamentos de terra">
+        <option value="Primeiros socorros básicos">
+        <option value="Prevenção contra incêndios em casa">
+        <option value="Como ligar para emergência (190, 192, 193, 199)">
+        <option value="Dengue e como eliminar criadouros">
+        <option value="Calor extremo e cuidados com a saúde">
+        <option value="Direitos e cuidados com a coleta de lixo">
+        <option value="Vacinação e campanhas de saúde">
+      </datalist>
+
+      <label for="descricao">Descreva a mensagem principal *</label>
+      <textarea id="descricao" placeholder="Ex.: Ensinar a moradora a identificar sinais de risco e a procurar um lugar seguro." required></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>2. Onde fica?</legend>
+      <div class="grid">
+        <div>
+          <label for="cidade">Cidade *</label>
+          <input id="cidade" placeholder="Ex.: Recife" required>
+        </div>
+        <div>
+          <label for="uf">Estado *</label>
+          <select id="uf" required>
+            <option value="">Escolha</option>
+            <option>AC</option><option>AL</option><option>AP</option><option>AM</option><option>BA</option>
+            <option>CE</option><option>DF</option><option>ES</option><option>GO</option><option>MA</option>
+            <option>MT</option><option>MS</option><option>MG</option><option>PA</option><option>PB</option>
+            <option>PR</option><option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+            <option>RS</option><option>RO</option><option>RR</option><option>SC</option><option>SP</option>
+            <option>SE</option><option>TO</option>
+          </select>
+        </div>
+      </div>
+      <label for="favela">Nome da favela / comunidade <span class="opc">(opcional)</span></label>
+      <input id="favela" placeholder="Ex.: Comunidade do Morro Azul">
+    </fieldset>
+
+    <fieldset class="so-video">
+      <legend>3. Formato do vídeo</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="formato" value="vertical" checked><span class="cartao">Instagram<br><small>Vertical (9:16)</small></span></label>
+        <label><input type="radio" name="formato" value="tela_cheia"><span class="cartao">Tela cheia<br><small>Horizontal (16:9)</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="so-video">
+      <legend>4. Estilo da animação</legend>
+      <div class="opcoes">
+        <label><input type="radio" name="estilo" value="pixel" checked><span class="cartao"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2b2d42"/><g fill="#ef476f"><rect x="40" y="20" width="10" height="10"/><rect x="60" y="20" width="10" height="10"/><rect x="30" y="30" width="10" height="10"/><rect x="40" y="30" width="10" height="10"/><rect x="50" y="30" width="10" height="10"/><rect x="60" y="30" width="10" height="10"/><rect x="70" y="30" width="10" height="10"/><rect x="30" y="40" width="10" height="10"/><rect x="40" y="40" width="10" height="10"/><rect x="50" y="40" width="10" height="10"/><rect x="60" y="40" width="10" height="10"/><rect x="70" y="40" width="10" height="10"/><rect x="40" y="50" width="10" height="10"/><rect x="50" y="50" width="10" height="10"/><rect x="60" y="50" width="10" height="10"/><rect x="50" y="60" width="10" height="10"/></g><rect y="76" width="160" height="14" fill="#06d6a0"/></svg>Pixel art<br><small>jogo retrô de 8 bits</small></span></label>
+        <label><input type="radio" name="estilo" value="ps2"><span class="cartao"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#5c7aa5"/><polygon points="80,14 118,68 42,68" fill="#e0b080"/><polygon points="80,14 118,68 80,68" fill="#c48a52"/><rect y="68" width="160" height="22" fill="#4a7a3a"/></svg>Estilo PS2<br><small>3D retrô de videogame antigo</small></span></label>
+        <label><input type="radio" name="estilo" value="vetor"><span class="cartao"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#ffd166"/><circle cx="60" cy="40" r="22" fill="#118ab2"/><rect x="92" y="22" width="36" height="36" rx="6" fill="#ef476f"/><rect y="70" width="160" height="20" fill="#06d6a0"/></svg>Vetor chapado<br><small>formas simples, cores sólidas</small></span></label>
+        <label><input type="radio" name="estilo" value="cgi"><span class="cartao"><svg viewBox="0 0 160 90" aria-hidden="true"><defs><radialGradient id="cgiGrad" cx="35%" cy="30%"><stop offset="0" stop-color="#b8f7ff"/><stop offset="1" stop-color="#0b3b5c"/></radialGradient></defs><rect width="160" height="90" fill="#0b0f1a"/><line x1="10" y1="40" x2="50" y2="40" stroke="#7cf0ff" stroke-opacity=".5" stroke-width="2"/><line x1="16" y1="52" x2="48" y2="52" stroke="#7cf0ff" stroke-opacity=".3" stroke-width="2"/><circle cx="90" cy="45" r="28" fill="url(#cgiGrad)"/></svg>CGI em movimento<br><small>3D brilhante e cinematográfico</small></span></label>
+        <label><input type="radio" name="estilo" value="explicativo3d"><span class="cartao"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e8f4ff"/><ellipse cx="80" cy="80" rx="46" ry="6" fill="#b8c9da"/><rect x="62" y="56" width="36" height="24" rx="10" fill="#2a9d8f"/><circle cx="80" cy="36" r="20" fill="#ffcf9e"/><circle cx="73" cy="34" r="2.5" fill="#222"/><circle cx="87" cy="34" r="2.5" fill="#222"/></svg>Explicativo 3D<br><small>personagens 3D fofos e didáticos</small></span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>5. Detalhes (opcionais, mas ajudam)</legend>
+      <div class="grid">
+        <div>
+          <label for="publico">Quem vai assistir?</label>
+          <select id="publico">
+            <option value="moradores adultos">Moradores adultos</option>
+            <option value="jovens">Jovens</option>
+            <option value="crianças e famílias">Crianças e famílias</option>
+            <option value="idosos">Idosos</option>
+            <option value="público geral">Público geral</option>
+          </select>
+        </div>
+        <div>
+          <label for="tom">Tom do vídeo</label>
+          <select id="tom">
+            <option value="informativo e calmo">Informativo e calmo</option>
+            <option value="acolhedor e próximo">Acolhedor e próximo</option>
+            <option value="urgente, mas sem alarmar">Urgente, mas sem alarmar</option>
+            <option value="divertido e leve">Divertido e leve</option>
+          </select>
+        </div>
+        <div class="so-video">
+          <label for="duracao">Duração</label>
+          <select id="duracao">
+            <option value="15 segundos">15 segundos</option>
+            <option value="30 segundos" selected>30 segundos</option>
+            <option value="60 segundos">60 segundos</option>
+            <option value="90 segundos">90 segundos</option>
+          </select>
+        </div>
+        <div class="so-video">
+          <label for="cores">Cores preferidas <span class="opc">(opcional)</span></label>
+          <input id="cores" placeholder="Ex.: azul e amarelo">
+        </div>
+        <div class="so-video">
+          <label for="legenda">Legendas no vídeo?</label>
+          <select id="legenda">
+            <option value="sim" selected>Sim, com legendas</option>
+            <option value="nao">Não, sem legendas</option>
+          </select>
+        </div>
+        <div>
+          <label for="usarPdf">Vou anexar um PDF de norma na IA?</label>
+          <select id="usarPdf">
+            <option value="nao" selected>Não</option>
+            <option value="sim">Sim, vou anexar</option>
+          </select>
+          <small class="ajuda">Pode ser um PDF com normas e instruções (orientações oficiais da Defesa Civil, prefeitura, etc.) e/ou um PDF com a identidade de marca (logo, cores e fontes da prefeitura, associação ou projeto).</small>
+        </div>
+      </div>
+      <label for="obs">Outras observações <span class="opc">(opcional)</span></label>
+      <textarea id="obs" placeholder="Ex.: incluir um personagem agente de saúde; não mostrar rostos."></textarea>
+    </fieldset>
+
+    <button type="submit" class="btn-gerar">Gerar prompt</button>
+    <p class="erro" id="erro">Preencha os campos marcados com *.</p>
+  </form>
+
+  <section id="resultado">
+    <fieldset>
+      <legend>Seu prompt está pronto</legend>
+      <textarea id="saida" readonly></textarea>
+      <div>
+        <button type="button" class="btn-sec" id="btnCopiar">Copiar</button>
+        <button type="button" class="btn-sec" id="btnBaixar">Baixar .txt</button>
+        <button type="button" class="btn-sec" id="btnNovo">Novo prompt</button>
+      </div>
+    </fieldset>
+  </section>
+</main>
+
+<footer>Funciona offline. Seus dados não são enviados para nenhum lugar.</footer>
+
+<script>
+(function () {
+  var NOMES_ESTILO = {
+    pixel: "Pixel art (estilo jogo retrô de 8 bits: blocos de pixels, paleta limitada, cenário e personagens em grade)",
+    ps2: "Estilo PS2 (3D retrô de videogame antigo: modelos de baixa contagem de polígonos, texturas simples e câmera de jogo)",
+    vetor: "Vetor chapado (flat vector: formas geométricas simples, cores sólidas, sem sombras, ritmo dinâmico)",
+    cgi: "CGI em movimento (3D brilhante e cinematográfico, iluminação dramática, movimentos de câmera suaves)",
+    explicativo3d: "Explicativo 3D (personagens 3D fofos e expressivos, cenários limpos e didáticos, animação de explicação)"
+  };
+  var NOMES_CURTOS = {
+    pixel: "PIXEL ART", ps2: "ESTILO PS2", vetor: "VETOR CHAPADO",
+    cgi: "CGI EM MOVIMENTO", explicativo3d: "EXPLICATIVO 3D"
+  };
+
+  var NORMAS = [
+    "Seguir as normas e orientações MAIS ATUALIZADAS da Defesa Civil, da prefeitura local, da polícia, do SAMU, dos bombeiros e das equipes de resgate.",
+    "Conferir os números de emergência oficiais antes de exibir: 190 (Polícia Militar), 192 (SAMU), 193 (Bombeiros), 199 (Defesa Civil). Usar apenas os números que se aplicam ao tema.",
+    "Não inventar procedimentos de segurança: usar apenas orientações oficiais e indicar a fonte oficial no conteúdo.",
+    "Indicar o que fazer e o que NÃO fazer, com linguagem simples e direta.",
+    "Não sensacionalizar a tragédia; evitar imagens ou descrições de corpos, sangue ou pânico."
+  ];
+
+  var RESPEITO = [
+    "Tratar a comunidade com dignidade e respeito: sem estereótipos, sem associar o local à violência ou à pobreza.",
+    "Não mostrar rostos identificáveis de pessoas reais sem autorização; usar personagens ilustrados.",
+    "Não mostrar armas, drogas, operações policiais ou crianças em situação de risco.",
+    "Usar linguagem acessível, sem termos pejorativos, e a norma culta com tom próximo do público."
+  ];
+
+  function formatoTexto(f) {
+    return f === "vertical"
+      ? "Vertical 1080x1920 (9:16), pensado para Instagram Reels e Stories. Textos grandes e no centro da tela."
+      : "Tela cheia horizontal 1920x1080 (16:9). Enquadramento amplo, com espaço para legendas na parte inferior.";
+  }
+
+  // Conteúdo específico por tema. Os textos de deslizamento são de orientação geral
+  // e devem ser conferidos com a Defesa Civil local antes de publicar.
+  function conteudoTema(d) {
+    var texto = (d.tema + " " + d.descricao).toLowerCase();
+    var local = d.cidade + " - " + d.uf;
+    if (/desliz|encosta|morro|barreira/.test(texto)) {
+      return {
+        abertura: "mostrar uma encosta com sinais de chuva forte e o título do tema, sem imagens de tragédia.",
+        situacao: "mostrar os sinais de alerta de deslizamento: rachaduras no chão, muro ou casa; portas e janelas que começam a emperrar; árvores, postes ou muros inclinando; barulho de terra ou pedras; água barrenta descendo do morro.",
+        orientacao: "mostrar o que fazer: sair do local com calma, pelo caminho mais seguro e para área alta, longe da encosta; avisar vizinhos; seguir para o abrigo indicado pela prefeitura. Mostrar também o que NÃO fazer.",
+        encerramento: "reforçar os números 199 (Defesa Civil) e 193 (Bombeiros) e indicar a fonte: Defesa Civil de " + local + ".",
+        numeros: "199 (Defesa Civil), 193 (Bombeiros), 192 (SAMU)",
+        detalhes: [
+          "Fazer o que é indicado: sair do local com calma, avisar vizinhos e ligar 199 ou 193.",
+          "Não fazer: não voltar para buscar bens, não ficar observando a encosta, não atravessar áreas com lama ou água correndo.",
+          "Indicar a Defesa Civil de " + local + " como fonte oficial e de contato."
+        ]
+      };
+    }
+    return {
+      abertura: "apresentar o tema com um gancho visual simples.",
+      situacao: "mostrar a situação de risco descrita na mensagem principal, de forma respeitosa e sem alarmar.",
+      orientacao: "passo a passo claro do que fazer e do que não fazer, relacionado à mensagem principal.",
+      encerramento: "reforçar o número de emergência adequado e a fonte oficial: " + local + ".",
+      numeros: "193 (Bombeiros), 192 (SAMU), 199 (Defesa Civil)",
+      detalhes: [
+        "Indicar a fonte oficial: Defesa Civil de " + local + "."
+      ]
+    };
+  }
+
+  function gerarTextoWhats(d) {
+    var local = [d.favela, d.cidade, d.uf].filter(Boolean).join(" - ");
+    var t = conteudoTema(d);
+    var msg = d.descricao.charAt(0).toUpperCase() + d.descricao.slice(1);
+    var L = [];
+
+    L.push("PROMPT PARA TEXTO DE WHATSAPP");
+    L.push("");
+    L.push("1. OBJETIVO");
+    L.push("Escrever uma mensagem curta, para copiar e colar no WhatsApp, sobre: " + d.tema + ".");
+    L.push("Mensagem principal: " + msg + ".");
+    L.push("Local de referência: " + local + ".");
+    L.push("");
+    L.push("2. FORMATO");
+    L.push("- No máximo 8 linhas curtas (cerca de 600 caracteres).");
+    L.push("- Usar emojis relevantes com moderação (no máximo 1 por linha), como ⚠️ 🚨 📞 ✅ ❌.");
+    L.push("- Título em negrito com asteriscos do WhatsApp, por exemplo: *Atenção: chuva forte!*");
+    L.push("- Listas com ✅ (o que fazer) e ❌ (o que não fazer).");
+    L.push("- Linguagem simples, sem excesso de letras maiúsculas.");
+    L.push("");
+    L.push("3. PÚBLICO E TOM");
+    L.push("Público: " + d.publico + ".");
+    L.push("Tom: " + d.tom + ".");
+    L.push("");
+    L.push("4. ESTRUTURA SUGERIDA");
+    L.push("- Linha 1: título de alerta com emoji.");
+    L.push("- Linhas 2 a 4: o que observar e o que fazer.");
+    L.push("- Linha 5: o que não fazer.");
+    L.push("- Última linha: números de emergência e fonte oficial.");
+    L.push("");
+    L.push("5. CONTEÚDO OBRIGATÓRIO");
+    t.detalhes.forEach(function (n) { L.push("- " + n); });
+    L.push("- Números que se aplicam: " + t.numeros + ".");
+    L.push("");
+    L.push("6. NORMAS DE SEGURANÇA OBRIGATÓRIAS");
+    NORMAS.forEach(function (n) { L.push("- " + n); });
+    L.push("- Não apresentar a mensagem como alerta oficial, a menos que ela venha de órgão oficial; indicar a fonte.");
+    if (d.usarPdf === "sim") {
+      L.push("- Use o PDF de norma anexado nesta conversa como fonte para a mensagem. Dar prioridade ao que ele orienta, desde que seja a versão mais atualizada; se houver conflito, sinalizar para revisão.");
+    }
+    L.push("");
+    L.push("7. RESPEITO À COMUNIDADE");
+    RESPEITO.forEach(function (n) { L.push("- " + n); });
+    if (d.obs) {
+      L.push("");
+      L.push("8. OBSERVAÇÕES DO AUTOR");
+      L.push(d.obs);
+    }
+    L.push("");
+    L.push("Antes de compartilhar, confirmar a informação com a Defesa Civil ou o órgão local competente.");
+    return L.join("\n");
+  }
+
+  function gerarPrompt(d) {
+    var local = [d.favela, d.cidade, d.uf].filter(Boolean).join(" - ");
+    var linhas = [];
+
+    linhas.push("PROMPT PARA CRIAÇÃO DE VÍDEO - " + d.estiloNome);
+    linhas.push("");
+    linhas.push("1. OBJETIVO");
+    linhas.push("Criar um vídeo educativo e comunitário sobre: " + d.tema + ".");
+    var msg = d.descricao.charAt(0).toUpperCase() + d.descricao.slice(1);
+    linhas.push("Mensagem principal que deve aparecer no vídeo: " + msg);
+    linhas.push("Local de referência: " + local + ".");
+    linhas.push("");
+    linhas.push("2. FORMATO");
+    linhas.push(formatoTexto(d.formato));
+    linhas.push("Duração aproximada: " + d.duracao + ".");
+    linhas.push("");
+    linhas.push("3. ESTILO VISUAL");
+    linhas.push(NOMES_ESTILO[d.estilo] + ".");
+    if (d.cores) linhas.push("Paleta de cores preferida: " + d.cores + ".");
+    linhas.push("Cores de alto contraste, fontes grandes e legíveis no celular.");
+    linhas.push("");
+    linhas.push("4. PÚBLICO E TOM");
+    linhas.push("Público: " + d.publico + ".");
+    linhas.push("Tom de voz: " + d.tom + ".");
+    linhas.push("");
+    var t = conteudoTema(d);
+    linhas.push("5. ROTEIRO SUGERIDO (divida em cenas curtas)");
+    linhas.push("- Cena 1 (abertura, 0-5 s): " + t.abertura);
+    linhas.push("- Cena 2 (situação, 5-15 s): " + t.situacao);
+    linhas.push("- Cena 3 (orientação, 15-" + Math.max(20, parseInt(d.duracao, 10) - 10) + " s): " + t.orientacao);
+    linhas.push("- Cena 4 (encerramento, últimos 10 s): " + t.encerramento);
+    linhas.push("");
+    linhas.push("6. TEXTOS NA TELA");
+    linhas.push("Frases curtas, uma ideia por tela. Destacar os números de emergência que se aplicam ao tema: " + t.numeros + ".");
+    linhas.push(d.legenda === "nao"
+      ? "Sem legendas: não repetir a narração na tela; usar apenas textos-chave curtos."
+      : "Com legendas sincronizadas com a narração, na parte inferior da tela, com fonte grande e alto contraste.");
+    if (t.detalhes.length) {
+      linhas.push("");
+      linhas.push("6.1 CONTEÚDO OBRIGATÓRIO DO TEMA");
+      t.detalhes.forEach(function (n) { linhas.push("- " + n); });
+    }
+    linhas.push("");
+    linhas.push("7. ÁUDIO");
+    linhas.push("Narração em português do Brasil, voz clara e calma, com trilha instrumental suave ao fundo. Sem efeitos sonoros assustadores.");
+    linhas.push("");
+    linhas.push("8. NORMAS DE SEGURANÇA OBRIGATÓRIAS");
+    NORMAS.forEach(function (n) { linhas.push("- " + n); });
+    if (d.usarPdf === "sim") {
+      linhas.push("- Use o PDF de norma anexado nesta conversa como fonte para o vídeo. Dar prioridade ao que ele orienta, desde que seja a versão mais atualizada; se houver conflito com outras fontes, sinalizar para revisão.");
+    }
+    linhas.push("");
+    linhas.push("9. RESPEITO À COMUNIDADE");
+    RESPEITO.forEach(function (n) { linhas.push("- " + n); });
+    if (d.obs) {
+      linhas.push("");
+      linhas.push("10. OBSERVAÇÕES DO AUTOR");
+      linhas.push(d.obs);
+    }
+    linhas.push("");
+    linhas.push("Antes de publicar, revisar o conteúdo de segurança com a Defesa Civil ou o órgão local competente.");
+    return linhas.join("\n");
+  }
+
+  var form = document.getElementById("form");
+  var erro = document.getElementById("erro");
+
+  // Ao escolher WhatsApp, esconde os campos que só fazem sentido para vídeo.
+  function aplicarModo() {
+    var whats = document.querySelector('input[name="tipo"]:checked').value === "whats";
+    document.body.classList.toggle("modo-whats", whats);
+  }
+  document.querySelectorAll('input[name="tipo"]').forEach(function (r) {
+    r.addEventListener("change", aplicarModo);
+  });
+  aplicarModo();
+  var resultado = document.getElementById("resultado");
+  var saida = document.getElementById("saida");
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+  function radio(nome) {
+    var r = document.querySelector('input[name="' + nome + '"]:checked');
+    return r ? r.value : "";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = {
+      tema: val("tema"),
+      descricao: val("descricao"),
+      cidade: val("cidade"),
+      uf: val("uf"),
+      favela: val("favela"),
+      formato: radio("formato"),
+      estilo: radio("estilo"),
+      publico: val("publico"),
+      tom: val("tom"),
+      duracao: val("duracao"),
+      cores: val("cores"),
+      obs: val("obs"),
+      legenda: val("legenda"),
+      usarPdf: val("usarPdf")
+    };
+    if (!d.tema || !d.descricao || !d.cidade || !d.uf) {
+      erro.style.display = "block";
+      return;
+    }
+    erro.style.display = "none";
+    d.tipo = radio("tipo");
+    d.estiloNome = NOMES_CURTOS[d.estilo] || "VÍDEO";
+    // Vídeo: entrega o prompt do vídeo + um texto de WhatsApp para espalhar junto.
+    saida.value = d.tipo === "whats"
+      ? gerarTextoWhats(d)
+      : gerarPrompt(d) + "\n\n" + "==============================\n" + "TEXTO PARA ESPALHAR JUNTO COM O VÍDEO\n" + "==============================\n\n" + gerarTextoWhats(d);
+    resultado.style.display = "block";
+    resultado.scrollIntoView({ behavior: "smooth" });
+  });
+
+  function feedback(botao, texto) {
+    botao.textContent = texto;
+    setTimeout(function () { botao.textContent = "Copiar"; }, 2000);
+  }
+
+  document.getElementById("btnCopiar").addEventListener("click", function () {
+    var botao = this;
+    // Seleciona o texto primeiro: se o clipboard falhar, a pessoa pode copiar manualmente.
+    saida.focus();
+    saida.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(saida.value).then(
+        function () { feedback(botao, "Copiado!"); },
+        function () {
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+          feedback(botao, ok ? "Copiado!" : "Texto selecionado: use Ctrl+C");
+        }
+      );
+    } else {
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      feedback(botao, ok ? "Copiado!" : "Texto selecionado: use Ctrl+C");
+    }
+  });
+
+  document.getElementById("btnBaixar").addEventListener("click", function () {
+    // Link com dados embutidos: funciona também em visualizadores que bloqueiam blob:
+    var a = document.createElement("a");
+    a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(saida.value);
+    a.download = "prompt-video.txt";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  });
+
+  document.getElementById("btnNovo").addEventListener("click", function () {
+    resultado.style.display = "none";
+    form.reset();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+})();
+</script>
+</body>
+</html>
