@@ -337,6 +337,7 @@
     linhas.push("2. FORMATO");
     linhas.push(formatoTexto(d.formato));
     linhas.push("Duração aproximada: " + d.duracao + ".");
+    linhas.push("Forma de produção: gerar o vídeo de fato (não apenas descrevê-lo), usando Python e FFmpeg, em estilo flat e vetorizado, com cenas e animações criadas por código. Entregar o arquivo de vídeo final pronto para reprodução.");
     linhas.push("");
     linhas.push("3. ESTILO VISUAL");
     linhas.push(NOMES_ESTILO[d.estilo] + ".");
@@ -366,7 +367,12 @@
     }
     linhas.push("");
     linhas.push("7. ÁUDIO");
-    linhas.push("Narração em português do Brasil, voz clara e calma, com trilha instrumental suave ao fundo. Sem efeitos sonoros assustadores.");
+    linhas.push("O vídeo DEVE ter narração em português do Brasil em todo o tempo. Nunca entregar vídeo sem som.");
+    linhas.push("Ordem de preferência para a voz (usar a primeira opção disponível):");
+    linhas.push("- 1ª opção: voz neural natural em português do Brasil (ex.: Google Cloud TTS, Azure ou ElevenLabs), tom calmo e humano;");
+    linhas.push("- 2ª opção: voz sintética em português do Brasil (ex.: gTTS ou pyttsx3), se a 1ª não estiver disponível;");
+    linhas.push("- 3ª opção: voz sintética mais simples, mas sempre com narração clara.");
+    linhas.push("Trilha instrumental suave ao fundo, em volume baixo para não cobrir a narração. Sem efeitos sonoros assustadores.");
     linhas.push("");
     linhas.push("8. NORMAS DE SEGURANÇA OBRIGATÓRIAS");
     NORMAS.forEach(function (n) { linhas.push("- " + n); });
